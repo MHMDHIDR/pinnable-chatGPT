@@ -1,0 +1,36 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "icons/icon.128.png",
+         "16": "icons/icon.16.png",
+         "32": "icons/icon.32.png",
+         "48": "icons/icon.48.png",
+         "96": "icons/icon.96.png"
+      },
+      "default_popup": ""
+   },
+   "author": "Tik Hon",
+   "background": {
+      "service_worker": "background.js"
+   },
+   "content_scripts": [ {
+      "js": [ "content.js" ],
+      "matches": [ "https://chatgpt.com/*" ]
+   } ],
+   "default_locale": "en",
+   "description": "__MSG_extDescription__",
+   "host_permissions": [ "*://chatgpt.com/*" ],
+   "icons": {
+      "128": "icons/icon.128.png",
+      "16": "icons/icon.16.png",
+      "32": "icons/icon.32.png",
+      "48": "icons/icon.48.png",
+      "96": "icons/icon.96.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmFl3jJF8iopyFIVnLwOWGc2O5zyPkuv8pp5pg2UmtD9kcgZh6Rykvvm8Jvg50B7rGG6/gqYNpXVV4I7lt/31bVPIGrOd77VRe+iYAWKDCTsDQrt85wykjGdL+suMLH7d4wzF+pYKElz8nIItX8VzOLGt7FQM1jjyqtSm70SA6KJdqmmMSZ3poDCzLHKFzg1M/F7eaXK81o7kzUp0gYUEchSqOoAt992XNrc1TriEjFzPyU3kqG3blbH7CpewwozCWPRyvhv9phVINHxvXTxGaa4A5ZHEjkDE0yVlLH1Htj8xLa14ur+llXF+0nwf+B7lhyk+aZGMf4wfip6KEmD7JwIDAQAB",
+   "manifest_version": 3,
+   "name": "__MSG_extName__",
+   "permissions": [ "storage" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.0.19"
+}

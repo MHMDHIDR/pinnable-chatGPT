@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "Close (Esc)"
+   },
+   "extDescription": {
+      "message": "Pin ChatGPT chats in sidebar for quick access"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT: pin GPT chats in sidebar"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "In this free version, you can pin up to \u003Cb>3 chats\u003C/b>.\u003Cbr>\u003Cbr>Please upgrade to remove the limitation.\u003Cbr>\u003Cbr>\u003Ci>One-time payment, no subscriptions\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "No pinned chats"
+   },
+   "pin": {
+      "message": "Pin"
+   },
+   "pinned": {
+      "message": "Pinned"
+   },
+   "tooltipFree": {
+      "message": "Free version. You can pin up to 3 chats. \nUpgrade to the lifetime license to remove this limitation"
+   },
+   "tooltipLifetime": {
+      "message": "Lifetime license. \nThanks for supporting the project!\n\nUser: __USER_EMAIL__\n\n↗️ Click to open pinned chats table"
+   },
+   "unpin": {
+      "message": "Unpin"
+   },
+   "upgradeForPrice": {
+      "message": "Upgrade for __PRICE__"
+   }
+}

@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "Schließen (Esc)"
+   },
+   "extDescription": {
+      "message": "Pinne ChatGPT-Chats in der Seitenleiste für schnellen Zugriff"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT: Pinne GPT-Chats in der Seitenleiste"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "In dieser kostenlosen Version kannst du bis zu \u003Cb>3 Chats\u003C/b> anpinnen.\u003Cbr>\u003Cbr>Bitte upgrade, um die Beschränkung aufzuheben.\u003Cbr>\u003Cbr>\u003Ci>Einmalige Zahlung, keine Abonnements\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "Keine angepinnten Chats"
+   },
+   "pin": {
+      "message": "Anpinnen"
+   },
+   "pinned": {
+      "message": "Angepinnt"
+   },
+   "tooltipFree": {
+      "message": "Kostenlose Version. Du kannst bis zu 3 Chats anpinnen. \nUpgrade auf die Lebenszeitlizenz, um diese Beschränkung aufzuheben"
+   },
+   "tooltipLifetime": {
+      "message": "Lebenszeitlizenz. \nDanke für die Unterstützung des Projekts!\n\nUser: __USER_EMAIL__\n\n↗️ Klicken, um die Tabelle der angepinnten Chats zu öffnen"
+   },
+   "unpin": {
+      "message": "Loslösen"
+   },
+   "upgradeForPrice": {
+      "message": "Upgrade für __PRICE__"
+   }
+}

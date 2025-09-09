@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "Cerrar (Esc)"
+   },
+   "extDescription": {
+      "message": "Ancla chats de ChatGPT en la barra lateral para un acceso rápido"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT: anclar chats de GPT en la barra lateral"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "En esta versión gratuita, puedes anclar hasta \u003Cb>3 chats\u003C/b>.\u003Cbr>\u003Cbr>Por favor, actualiza para eliminar esta limitación.\u003Cbr>\u003Cbr>\u003Ci>Pago único, sin suscripciones\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "No hay chats"
+   },
+   "pin": {
+      "message": "Anclar"
+   },
+   "pinned": {
+      "message": "Anclado"
+   },
+   "tooltipFree": {
+      "message": "Versión gratuita. Puedes anclar hasta 3 chats. \nActualiza a la licencia de por vida para eliminar esta limitación"
+   },
+   "tooltipLifetime": {
+      "message": "Licencia de por vida. \n¡Gracias por apoyar el proyecto!\n\nUser: __USER_EMAIL__\n\n↗️ Haz clic para abrir la tabla de chats anclados"
+   },
+   "unpin": {
+      "message": "Desanclar"
+   },
+   "upgradeForPrice": {
+      "message": "Comprar por __PRICE__"
+   }
+}

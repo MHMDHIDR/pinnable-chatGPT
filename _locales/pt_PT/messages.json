@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "Fechar (Esc)"
+   },
+   "extDescription": {
+      "message": "Fixar conversas ChatGPT na barra lateral para acesso rápido"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT: fixar conversas GPT na barra lateral"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "Nesta versão gratuita, pode fixar até \u003Cb>3 conversas\u003C/b>.\u003Cbr>\u003Cbr>Por favor, atualize para remover a limitação.\u003Cbr>\u003Cbr>\u003Ci>Pagamento único, sem subscrições\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "Sem conversas fixadas"
+   },
+   "pin": {
+      "message": "Fixar"
+   },
+   "pinned": {
+      "message": "Fixada"
+   },
+   "tooltipFree": {
+      "message": "Versão gratuita. Pode fixar até 3 conversas. \nAtualize para a licença vitalícia para remover esta limitação"
+   },
+   "tooltipLifetime": {
+      "message": "Licença vitalícia. \nObrigado por apoiar o projeto!\n\nUtilizador: __USER_EMAIL__\n\n↗️ Clique para abrir a tabela de conversas fixadas"
+   },
+   "unpin": {
+      "message": "Desafixar"
+   },
+   "upgradeForPrice": {
+      "message": "Comprar por __PRICE__"
+   }
+}

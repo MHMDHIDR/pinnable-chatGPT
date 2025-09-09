@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "Fermer (Esc)"
+   },
+   "extDescription": {
+      "message": "Épingler les discussions ChatGPT dans la barre latérale pour un accès rapide"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT : épingler les discussions GPT dans la barre latérale"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "Dans cette version gratuite, vous pouvez épingler jusqu'à \u003Cb>3 discussions\u003C/b>.\u003Cbr>\u003Cbr>Veuillez mettre à niveau pour supprimer cette limitation.\u003Cbr>\u003Cbr>\u003Ci>Paiement unique, sans abonnements\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "Aucune discussion épinglée"
+   },
+   "pin": {
+      "message": "Épingler"
+   },
+   "pinned": {
+      "message": "Épinglé"
+   },
+   "tooltipFree": {
+      "message": "Version gratuite. Vous pouvez épingler jusqu'à 3 discussions. \nMettez à niveau vers la licence à vie pour supprimer cette limitation"
+   },
+   "tooltipLifetime": {
+      "message": "Licence à vie. \nMerci de soutenir le projet !\n\nUser: __USER_EMAIL__\n\n↗️ Cliquez pour ouvrir le tableau des discussions épinglées"
+   },
+   "unpin": {
+      "message": "Détacher"
+   },
+   "upgradeForPrice": {
+      "message": "Achat pour __PRICE__"
+   }
+}

@@ -1,0 +1,38 @@
+{
+   "closeEsc": {
+      "message": "关闭（Esc）"
+   },
+   "extDescription": {
+      "message": "在侧边栏中钉选 ChatGPT 对话以便快速访问"
+   },
+   "extName": {
+      "message": "Pinnable ChatGPT：在侧边栏中钉选 GPT 对话"
+   },
+   "extNameShort": {
+      "message": "Pinnable ChatGPT"
+   },
+   "modalText": {
+      "message": "在这个免费版本中，你可以钉选最多\u003Cb>3个对话\u003C/b>。\u003Cbr>\u003Cbr>请升级以去除此限制。\u003Cbr>\u003Cbr>\u003Ci>一次性付款，无订阅\u003C/i>"
+   },
+   "noPinnedChats": {
+      "message": "无钉选对话"
+   },
+   "pin": {
+      "message": "钉选"
+   },
+   "pinned": {
+      "message": "已钉选"
+   },
+   "tooltipFree": {
+      "message": "免费版本。你可以钉选最多3个对话。\n升级至终身许可证以去除此限制"
+   },
+   "tooltipLifetime": {
+      "message": "终身许可证。\n感谢支持本项目！\n\n用户：__USER_EMAIL__\n\n↗️ 點擊開啟置頂聊天表"
+   },
+   "unpin": {
+      "message": "取消钉选"
+   },
+   "upgradeForPrice": {
+      "message": "购买 __PRICE__"
+   }
+}

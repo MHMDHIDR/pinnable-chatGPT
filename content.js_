@@ -1,0 +1,471 @@
+// @todo is greyed out in Edge https://docs.google.com/forms/d/1XttIrNNG11vgkX7qRf6EPCsSSaRDpn9Q1yfFpCXkZ5M/edit#response=ACYDBNjSTKw9EPtlJzfk1K-9W_blGVrEeX0pe1d_mN9InY6BDYJgATrHk-Ewz7T1nxV7JRk
+const SVG_unpin = '<svg class="h-5 w-5 shrink-0" width="24" height="24" style="vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="125 125 774 774" version="1.1" xmlns="http://www.w3.org/2000/svg"><path d="M631.637333 178.432a64 64 0 0 1 19.84 13.504l167.616 167.786667a64 64 0 0 1-19.370666 103.744l-59.392 26.304-111.424 111.552-8.832 122.709333a64 64 0 0 1-109.098667 40.64l-108.202667-108.309333-184.384 185.237333-45.354666-45.162667 184.490666-185.344-111.936-112.021333a64 64 0 0 1 40.512-109.056l126.208-9.429333 109.44-109.568 25.706667-59.306667a64 64 0 0 1 84.181333-33.28z m-25.450666 58.730667l-30.549334 70.464-134.826666 135.04-149.973334 11.157333 265.408 265.6 10.538667-146.474667 136.704-136.874666 70.336-31.146667-167.637333-167.765333z"  /><path style="fill: currentColor; stroke: currentColor; stroke-width: 40px;" d="M 314.43 222.675 L 774.686 700.69 L 314.43 222.675 Z"/></svg>'
+const SVG_pin = `<svg class="h-5 w-5 shrink-0" style="vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="125 125 774 774" version="1.1" xmlns="http://www.w3.org/2000/svg"><path d="M631.637333 178.432a64 64 0 0 1 19.84 13.504l167.616 167.786667a64 64 0 0 1-19.370666 103.744l-59.392 26.304-111.424 111.552-8.832 122.709333a64 64 0 0 1-109.098667 40.64l-108.202667-108.309333-184.384 185.237333-45.354666-45.162667 184.490666-185.344-111.936-112.021333a64 64 0 0 1 40.512-109.056l126.208-9.429333 109.44-109.568 25.706667-59.306667a64 64 0 0 1 84.181333-33.28z m-25.450666 58.730667l-30.549334 70.464-134.826666 135.04-149.973334 11.157333 265.408 265.6 10.538667-146.474667 136.704-136.874666 70.336-31.146667-167.637333-167.765333z"  /></svg>`
+const DIV_gradient = `<div class="absolute bottom-0 top-0 to-transparent ltr:right-0 ltr:bg-gradient-to-l rtl:left-0 rtl:bg-gradient-to-r from-token-sidebar-surface-primary from-token-sidebar-surface-primary group-hover:from-token-sidebar-surface-secondary  w-8 from-0% group-hover:w-20 group-hover:from-60% juice:group-hover:w-10"></div>`
+const LI_noPinnedChats = `<li class="relative z-[15]" style="opacity: 1; height: auto;">
+  <div class="group relative rounded-lg active:opacity-90">
+    <span class="flex items-center gap-2 p-2 text-sm text-token-text-tertiary">${chrome.i18n.getMessage("noPinnedChats")}</span>
+  </div>
+</li>`
+const PURCHASE_URL = 'https://extensionstore.lemonsqueezy.com/buy/6786fcaf-1b6f-462b-b7c0-2852b918217b?discount=0'
+const PRICE = '$10'
+const MAX_FREE_PINNED_CHATS = 30
+
+const dialogCloseID = 'pinnable-chatgpt-overlay-modal-close'
+const overlayBackdropID = 'pinnable-chatgpt-overlay-modal-backdrop'
+const modalID = 'pinnable-chatgpt-overlay-modal'
+
+class UIService {
+  static PREFIX = 'pinnable-chatgpt-'
+
+  static MOVING_PART_IS_CHAT_CONTEXT_MENU = menuElement => menuElement?.querySelectorAll('[role="menuitem"]').length >= 3
+
+  constructor(dbService, user) {
+    this.dbService = dbService
+    this.user = user
+    this.lastClickedElement = null
+  }
+
+  init() {
+    this.bindPinUnpinButtons()
+    this.bindCloseModal()
+  }
+
+  attachToSidebar() {
+    this.bindPinnedList()
+    this.updatePinnedChats()
+  }
+
+  async bindPinnedList() {
+    const nav = document.querySelector('nav');
+    const firstH3 = nav.querySelector('h3');
+    const section = firstH3.parentElement.parentElement.parentElement;
+    this.menuSectionTemplate = section.cloneNode(true);
+    this.menuSectionsContainer = section.parentNode;
+  }
+
+  async bindPinUnpinCurrentChatButton() {
+    const isChatPage = window.location.pathname.match(/\/c\/[0-9a-f-]{36}$/)
+    const isChatInsideProject = window.location.pathname.startsWith('/g/g-')
+
+    if (isChatPage) {
+      const pinCurrentButtonID = UIService.PREFIX + 'pinUnpinCurrentChatButton'
+      const existingPinCurrentButton = document.getElementById(pinCurrentButtonID)
+      existingPinCurrentButton && existingPinCurrentButton.remove()
+
+      const chatId = window.location.pathname.split('/c/').pop()
+      const profileButton = document.querySelector('button[data-testid="profile-button"]')
+      if (!profileButton) return;
+      const pinCurrentButton = document.createElement('button')
+      pinCurrentButton.id = pinCurrentButtonID
+      pinCurrentButton.classList.add('h-10', 'rounded-lg', 'px-2.5', 'text-token-text-secondary', 'focus-visible:outline-0', 'hover:bg-token-main-surface-secondary', 'focus-visible:bg-token-main-surface-secondary')
+      pinCurrentButton.innerHTML = SVG_pin
+
+      const isPinned = await this.dbService.isPinned(chatId)
+      const pinnedChats = await dbService.getPinnedChats();
+      pinCurrentButton.title = isPinned ? chrome.i18n.getMessage("unpin") : chrome.i18n.getMessage("pin")
+      if (this.user.tariff !== 'lifetime' && pinnedChats.length >= MAX_FREE_PINNED_CHATS && !isPinned) {
+        pinCurrentButton.classList.remove('cursor-pointer')
+        pinCurrentButton.classList.add('cursor-not-allowed', 'opacity-50')
+      }
+      pinCurrentButton.innerHTML = isPinned ? SVG_unpin : SVG_pin
+      pinCurrentButton.onclick = async () => {
+        if (this.user.tariff !== 'lifetime' && pinnedChats.length >= MAX_FREE_PINNED_CHATS && !isPinned) {
+          this.insertModal()
+          return
+        }
+        // @todo minor bug: chats in projects are pinned by short URL without projectID. Causes to include Project name in pin title
+        const chatTitle = (isChatInsideProject && document.title.includes(' - ')) ? document.title.split(' - ').slice(1).join(' - ')  : document.title
+        dbService.toggleChatPin(chatId, chatTitle)
+        pinCurrentButton.title = pinCurrentButton.title === chrome.i18n.getMessage("pin") ? chrome.i18n.getMessage("unpin") : chrome.i18n.getMessage("pin")
+        pinCurrentButton.innerHTML = pinCurrentButton.title === chrome.i18n.getMessage("pin") ? SVG_pin : SVG_unpin
+      }
+
+      profileButton.parentElement.insertBefore(pinCurrentButton, profileButton)
+    }
+  }
+
+  bindPinUnpinButtons() {
+    const that = this
+    document.addEventListener('click', event => {
+      const clickedInsideNav = event.target.closest('nav')
+      if (clickedInsideNav) {
+        const closestLi = event.target.closest('li'),
+          closestLink = closestLi?.querySelector('a'),
+          id = closestLink?.href?.split('/c/').pop(),
+          name = closestLink?.textContent
+        if (id && name) {
+          that.lastClickedElement = { id, name }
+        }
+      } else {
+        that.lastClickedElement = null
+      }
+    }, true);
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) {
+            if (node.hasAttribute('data-radix-popper-content-wrapper')) {
+              this.insertPinUnpinButton(node)
+            }
+          }
+        })
+      })
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+  }
+
+  async insertPinUnpinButton(radixWrapper) {
+    const menuElement = radixWrapper.querySelector('[role="menu"]')
+    const hasMultipleItems = UIService.MOVING_PART_IS_CHAT_CONTEXT_MENU(menuElement)
+    if (!menuElement || !hasMultipleItems) {
+      return
+    }
+    const identifierClass = 'js-pinnable-chatgpt-menu-item'
+    const hasPinUnpinButtonAlready = menuElement?.querySelector(`.${identifierClass}`)
+    hasPinUnpinButtonAlready && hasPinUnpinButtonAlready.remove()
+    const menuItemTemplate = menuElement.querySelector('[role="menuitem"]').cloneNode(true)
+    menuItemTemplate.classList.add(identifierClass)
+    const divWithSvg = document.createElement('div')
+    divWithSvg.setAttribute('class', 'flex items-center justify-center text-token-text-secondary h-5 w-5')
+    divWithSvg.innerHTML = SVG_pin
+    menuItemTemplate.textContent = chrome.i18n.getMessage("pin")
+    menuItemTemplate.insertBefore(divWithSvg, menuItemTemplate.firstChild)
+    const menuSubContainer = menuElement.lastChild
+    menuElement.insertBefore(menuItemTemplate, menuSubContainer)
+    setTimeout(async () => {
+      const chatId = this.lastClickedElement?.id, chatName = this.lastClickedElement?.name
+      if (!chatId || !chatName) {
+        menuItemTemplate.remove()
+        return
+      }
+      const isPinned = await this.dbService.isPinned(chatId)
+      const pinnedChats = await dbService.getPinnedChats();
+      menuItemTemplate.textContent = isPinned ? chrome.i18n.getMessage("unpin") : chrome.i18n.getMessage("pin")
+      if (this.user.tariff !== 'lifetime' && pinnedChats.length >= MAX_FREE_PINNED_CHATS && !isPinned) {
+        menuItemTemplate.classList.remove('cursor-pointer')
+        menuItemTemplate.classList.add('cursor-not-allowed', 'opacity-50')
+      }
+      divWithSvg.innerHTML = isPinned ? SVG_unpin : SVG_pin
+      menuItemTemplate.insertBefore(divWithSvg, menuItemTemplate.firstChild)
+      menuItemTemplate.onclick = async () => {
+        if (this.user.tariff !== 'lifetime' && pinnedChats.length >= MAX_FREE_PINNED_CHATS && !isPinned) {
+          this.insertModal()
+          return
+        }
+        await dbService.toggleChatPin(chatId, chatName)
+        menuItemTemplate.textContent = menuItemTemplate.textContent === chrome.i18n.getMessage("pin") ? chrome.i18n.getMessage("unpin") : chrome.i18n.getMessage("pin")
+        divWithSvg.innerHTML = menuItemTemplate.textContent === chrome.i18n.getMessage("pin") ? SVG_pin : SVG_unpin
+        menuItemTemplate.insertBefore(divWithSvg, menuItemTemplate.firstChild)
+        this.bindPinUnpinCurrentChatButton()
+      }
+    }, 120)
+  }
+
+  updateFreePaidUserStatus() {
+    const pinnedHeaderSpan = this.user.tariff === 'lifetime'
+      ? `<span title="${chrome.i18n.getMessage("tooltipLifetime")}" style="cursor: pointer">${chrome.i18n.getMessage("pinned")}</span>`
+      : `<span style="cursor: pointer">${chrome.i18n.getMessage("pinned")}</span>`
+    const freeEmojiSpan = document.createElement('span')
+    freeEmojiSpan.textContent = this.user.tariff === 'lifetime' ? '' : ' 🆓'
+    freeEmojiSpan.title = chrome.i18n.getMessage("tooltipFree")
+    freeEmojiSpan.style.cursor = 'help'
+    freeEmojiSpan.onclick = () => this.insertModal()
+    const pinnedChatsSection = document.getElementById(UIService.PREFIX + 'pinnedChats')
+    if (pinnedChatsSection) {
+      const pinnedChatsSectionH3 = pinnedChatsSection.querySelector('h3');
+      pinnedChatsSectionH3.innerHTML = pinnedHeaderSpan.replace('__USER_EMAIL__', this.user.email);
+      pinnedChatsSectionH3.appendChild(freeEmojiSpan);
+      pinnedChatsSectionH3.querySelector('span').onclick = () => chrome.runtime.sendMessage({ action: "openIndex" })
+    }
+  }
+
+  updatePinnedChats() {
+    dbService.getPinnedChats().then((pinnedChats) => {
+      document.getElementById(UIService.PREFIX + 'pinnedChats')?.remove();
+      const nav = document.querySelector('nav');
+      const firstH3 = nav.querySelector('h3');
+      const section = firstH3?.parentElement?.parentElement?.parentElement;
+      if (!section) return;
+      const newSection = this.menuSectionTemplate.cloneNode(true);
+      newSection.id = UIService.PREFIX + 'pinnedChats';
+      newSection.querySelector('h3').textContent = chrome.i18n.getMessage("pinned");
+      this.menuSectionsContainer.insertBefore(newSection, section);
+      const ol = newSection.querySelector('ol');
+      const templateLi = ol.querySelector('li').cloneNode(true);
+
+      while (ol.firstChild) {
+        ol.removeChild(ol.firstChild);
+      }
+
+      const div = templateLi.querySelector('div');
+      div.classList.remove('bg-token-sidebar-surface-secondary');
+      div.classList.add('hover:bg-token-sidebar-surface-secondary');
+
+      pinnedChats.forEach(({ id, name }) => {
+        const newLi = templateLi.cloneNode(true)
+        const link = newLi.querySelector('div a')
+        link.textContent = name
+        link.style.overflow = 'hidden'
+        link.style.textOverflow = 'ellipsis'
+        link.style.whiteSpace = 'nowrap'
+        link.insertAdjacentHTML('afterend', DIV_gradient)
+        link.href = `/c/${id}`
+        const existingButton = newLi.querySelector('button')
+        existingButton && existingButton.remove()
+        const unpinButton = document.createElement('button')
+        const unpinButtonClasses = 'flex items-center justify-center text-token-text-primary transition hover:text-token-text-secondary radix-state-open:text-token-text-secondary juice:text-token-text-secondary juice:hover:text-token-text-primary hidden group-hover:flex'.split(' ')
+        unpinButton.classList.add(...unpinButtonClasses)
+        link.parentElement.lastElementChild.appendChild(unpinButton)
+        unpinButton.title = chrome.i18n.getMessage("unpin")
+        unpinButton.innerHTML = SVG_unpin
+        unpinButton.onclick = async () => {
+          await dbService.unpinChat(id)
+          this.bindPinUnpinCurrentChatButton()
+        }
+        ol.appendChild(newLi)
+      })
+
+      if (pinnedChats.length === 0) {
+        ol.insertAdjacentHTML('beforeend', LI_noPinnedChats)
+      }
+
+      uiService.updateFreePaidUserStatus()
+    })
+  }
+
+  insertModal() {
+    const overlay = document.querySelector('#' + modalID)
+    overlay && overlay.remove()
+
+    const modal = document.createElement('div')
+    modal.id = modalID
+    const userTariff = this.user?.tariff || 'free'
+    const tariffEmojis = {
+      'free': '🆓',
+      'lifetime': '👑',
+    }
+    const tariffTooltips = {
+      'free': chrome.i18n.getMessage("tooltipFree"),
+      'lifetime': chrome.i18n.getMessage("tooltipLifetime"),
+    }
+    const emojiTooltip = tariffTooltips[userTariff] + `\n\nUser: ${this.user?.email || '-'}`
+    const userEmoji = tariffEmojis[userTariff] || ''
+    const emojiWithTooltip = `<span style="cursor: help" title="${emojiTooltip}">${userEmoji}</span>`
+    modal.innerHTML = `
+      <div data-state="open" class="fixed inset-0 bg-black/50 dark:bg-gray-600/70" style="pointer-events: auto;">
+        <div id="${overlayBackdropID}"
+          class="grid place-items-center h-full w-full overflow-y-auto" style="grid-template-rows: 80px min-content 80px">
+          <div role="dialog" data-state="open"
+            class="relative col-auto row-auto row-start-2 w-full rounded-xl text-left shadow-xl transition-all bg-white dark:bg-gray-900 max-w-lg xl:max-w-xl mx-auto"
+            tabindex="-1" style="pointer-events: auto;">
+            <div
+              class="px-4 pb-4 pt-5 sm:p-6 flex items-center justify-between border-b border-black/10 dark:border-white/10">
+              <div class="flex">
+                <div class="flex items-center">
+                  <div class="flex grow flex-col gap-1">
+                    <h2 as="h3" class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
+                      <div class="flex flex-row gap-2">${chrome.i18n.getMessage("extNameShort")} ${emojiWithTooltip}</div>
+                    </h2>
+                  </div>
+                </div>
+              </div>
+              <button id="${dialogCloseID}" class="text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200" title="${chrome.i18n.getMessage("closeEsc")}">
+                <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div class="p-4 sm:px-6 sm:pt-4 text-sm text-token-text-primary">
+              <div class="border-b border-token-border-light pb-3 last-of-type:border-b-0">
+                <div class="flex items-center justify-between">
+                  <div><div>
+                    ${chrome.i18n.getMessage("modalText")}
+                  </div></div>
+                  <a class="btn relative btn-primary shrink-0" href="${PURCHASE_URL}" target="_blank"><div class="flex w-full gap-2 items-center justify-center">${chrome.i18n.getMessage("upgradeForPrice").replace('__PRICE__', PRICE)}</div></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      `
+    document.body.appendChild(modal)
+  }
+
+  bindCloseModal() {
+    document.addEventListener('click', event => {
+      if (event.target.closest('#' + dialogCloseID) || event.target.id === overlayBackdropID) {
+        const overlay = document.querySelector('#' + modalID)
+        overlay && overlay.remove()
+      }
+    }, true);
+  }
+}
+
+class DBService {
+  static PINNED_CHATS_KEY = 'pinnable-chatgpt-pinned-chats'
+  static USER_AUTH_KEY = 'pinnable-chatgpt-user-auth'
+
+  constructor() {
+  }
+
+  async getPinnedChats() {
+    const persisted = await chrome.storage.sync.get(DBService.PINNED_CHATS_KEY)
+    return persisted[DBService.PINNED_CHATS_KEY] || []
+  }
+
+  async getUserAuth() {
+    const persisted = await chrome.storage.sync.get(DBService.USER_AUTH_KEY)
+    return persisted[DBService.USER_AUTH_KEY] || {}
+  }
+
+  setPinnedChats(value) {
+    const kv = { [DBService.PINNED_CHATS_KEY]: value }
+    chrome.storage.sync.set(kv)
+  }
+
+  setUserAuth(email, tariff, signature) {
+    const kv = { [DBService.USER_AUTH_KEY]: { email, tariff, signature } }
+    chrome.storage.sync.set(kv)
+  }
+
+  async isPinned(id) {
+    const pinnedChats = await this.getPinnedChats()
+    return pinnedChats.some(chat => chat.id === id)
+  }
+
+  async pinChat(id, name) {
+    const pinnedChats = await this.getPinnedChats()
+    const updatedPinnedChats = [...pinnedChats, { id, name }]
+    this.setPinnedChats(updatedPinnedChats)
+  }
+
+  async unpinChat(id) {
+    const pinnedChats = await this.getPinnedChats()
+    const updatedPinnedChats = pinnedChats.filter(chat => chat.id !== id)
+    this.setPinnedChats(updatedPinnedChats)
+  }
+
+  async toggleChatPin(id, name) {
+    const isPinned = await this.isPinned(id)
+    return await (isPinned ? this.unpinChat(id) : this.pinChat(id, name))
+  }
+
+  setOnChangedCallback(callback) {
+    chrome.storage.sync.onChanged.addListener(callback)
+  }
+}
+
+class User {
+  constructor() {
+    this.email = null
+    this.tariff = null
+    this.signature = null
+  }
+
+  setAttributes(email, tariff, signature) {
+    this.email = email
+    this.tariff = tariff
+    this.signature = signature
+  }
+}
+
+const user = new User()
+const dbService = new DBService()
+const uiService = new UIService(dbService, user)
+
+const runEverything = () => {
+  uiService.init()
+  dbService.setOnChangedCallback(() => {
+    uiService.updatePinnedChats()
+    setTimeout(() => uiService.updatePinnedChats(), 1000)
+    setTimeout(() => uiService.updatePinnedChats(), 4000)
+  });
+
+  const triggerAttachToSidebar = () => {
+    const pinnedChats = document.getElementById(UIService.PREFIX + 'pinnedChats')
+    const stickyDiv = document.querySelector('.sticky')
+    const firstNavH3 = document.querySelector('nav')?.querySelector('h3');
+    if (pinnedChats || !stickyDiv || !firstNavH3) return;
+    uiService.attachToSidebar();
+    uiService.updateFreePaidUserStatus()
+  };
+  (new MutationObserver(() => triggerAttachToSidebar())).observe(document.body, { childList: true, subtree: true });
+  triggerAttachToSidebar();
+
+  uiService.bindPinUnpinCurrentChatButton();
+
+  (async () => {
+    let storedUser = await dbService.getUserAuth()
+    if (storedUser?.email && storedUser?.tariff && storedUser?.signature) {
+      user.setAttributes(storedUser.email, storedUser.tariff, storedUser.signature)
+      uiService.updateFreePaidUserStatus()
+    }
+
+    const AUTH_FRAGMENT = '#pinnable_chatgpt_auth'
+    const signatureValidationKey = 'xooc3seeFeeWahquaiPhu7phif9ohrei'
+    const clearFragment = () => window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    const parseFragmentOrLocalStorage = async () => {
+      var fragment = window.location.hash;
+      var keyValue = fragment.split('=');
+      if (keyValue[0] && keyValue[0] === AUTH_FRAGMENT && keyValue.length > 1) {
+        clearFragment();
+        return decodeURIComponent(keyValue[1]);
+      }
+      const localStorageUser = await dbService.getUserAuth();
+      if (localStorageUser?.email) {
+        return btoa(JSON.stringify(localStorageUser));
+      }
+    };
+    async function createHmacSha256(key, message) {
+      const encoder = new TextEncoder();
+      const cryptoKey = await window.crypto.subtle.importKey("raw", encoder.encode(key), { name: "HMAC", hash: { name: "SHA-256" } }, false, ["sign"]);
+      const signature = await window.crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(message));
+      return Array.from(new Uint8Array(signature)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+    const validateAuthData = async (fragment) => {
+      const jsonData = atob(fragment);
+      const { email, tariff, signature } = JSON.parse(jsonData);
+      const hash = await createHmacSha256(signatureValidationKey, email);
+      if (email && tariff && signature && hash === signature) {
+        return { email, tariff, signature }
+      }
+    }
+
+    storedUser = await parseFragmentOrLocalStorage();
+    if (storedUser) {
+      const data = await validateAuthData(storedUser);
+      if (data) {
+        user.setAttributes(data.email, data.tariff, data.signature)
+        uiService.updateFreePaidUserStatus()
+        dbService.setUserAuth(data.email, data.tariff, data.signature)
+        return
+      }
+    }
+  })()
+}
+
+function runEverythingAfterLastMutation() {
+  let timeout;
+  const observer = new MutationObserver(() => {
+    clearTimeout(timeout)
+    timeout = setTimeout(() => {
+      runEverything()
+      observer.disconnect()
+    }, 900)
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+  })
+}
+runEverythingAfterLastMutation();
+
+let lastUrl = location.href;
+(new MutationObserver(() => {
+  if (location.href !== lastUrl) {
+    lastUrl = location.href;
+    runEverythingAfterLastMutation();
+  }
+})).observe(document.body, { childList: true, subtree: true });
